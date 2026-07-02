@@ -90,6 +90,23 @@ describe('isSafeCommand', () => {
     test('curl piped to jq', () => {
       expect(isSafeCommand('curl -s https://api.example.com | jq .name')).toBe(true);
     });
+
+    test('unknown CLI read-only list command', () => {
+      expect(isSafeCommand('neon projects list -o json | head -c 2000')).toBe(true);
+      expect(isSafeCommand('neon branches list -o json | head -c 4000')).toBe(true);
+    });
+
+    test('version probe with fallback true command', () => {
+      expect(isSafeCommand('which psql || true; psql --version || true')).toBe(true);
+    });
+
+    test('environment probe with read-only command substitution', () => {
+      expect(
+        isSafeCommand(
+          `printf 'NEON_PROJECT_ID=%s\\n' "\${NEON_PROJECT_ID:-}"; printf 'NEON_BRANCH=%s\\n' "\${NEON_BRANCH:-}"; printf 'DATABASE_URL set? %s\\n' "$([ -n "\${DATABASE_URL:-}" ] && echo yes || echo no)"`,
+        ),
+      ).toBe(true);
+    });
   });
 
   // ── Commands that SHOULD be blocked ──────────────────────────────────────
