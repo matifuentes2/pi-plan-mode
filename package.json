@@ -17,6 +17,7 @@
     "pi-plan-mode": "./bin/clean-plans.js"
   },
   "files": [
+    "dist",
     "extensions",
     "skills",
     "bin",
@@ -29,11 +30,13 @@
     "lint": "oxlint extensions bin",
     "format": "oxfmt --write extensions bin",
     "format:check": "oxfmt --check extensions bin",
-    "test": "bun test extensions/plan-mode/__tests__"
+    "test": "bun test extensions/plan-mode/__tests__",
+    "build": "bun build extensions/plan-mode/index.ts --outdir dist/extensions/plan-mode --target node --format esm --packages external",
+    "prepare": "npm run build"
   },
   "pi": {
     "extensions": [
-      "./extensions/plan-mode"
+      "./dist/extensions/plan-mode/index.js"
     ],
     "skills": [
       "./skills"
@@ -62,5 +65,6 @@
     "@earendil-works/pi-tui": {
       "optional": true
     }
-  }
+  },
+  "main": "dist/extensions/plan-mode/index.js"
 }
